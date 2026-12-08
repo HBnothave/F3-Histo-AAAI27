@@ -1,0 +1,386 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage{aaai2027}  % DO NOT CHANGE THIS
+% The serif, sans-serif, and monospaced fonts are loaded automatically by
+% aaai2027.sty (newtxtext, helvet, courier). DO NOT add \usepackage{times},
+% \usepackage{helvet}, \usepackage{courier}, or any other font package.
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+%
+% These are recommended to typeset algorithms but not required. See the subsubsection on algorithms. Remove them if you don't have algorithms in your paper.
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% 表格编号：Table S1, S2...
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\tablename}{Table }
+
+% 图片编号：Figure S1, S2...
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\figurename}{Figure }
+
+%\usepackage{hyperref}
+
+%\hypersetup{
+ %   colorlinks=true,      % 开启链接颜色（替代默认的彩色方框）
+%    linkcolor=red,        % 交叉引用（图、表、公式、章节等）设为红色
+  %  citecolor=black,      % 参考文献引用保持黑色（原样不变）
+ %   urlcolor=black        % 网址 URL 保持黑色（如果想设为蓝色可改为 blue）
+%}
+%
+% These are recommended to typeset listings but not required. See the subsubsection on listing. Remove this block if you don't have listings in your paper.
+\usepackage{newfloat}
+\usepackage{listings}
+\DeclareCaptionStyle{ruled}{labelfont=normalfont,labelsep=colon,strut=off} % DO NOT CHANGE THIS
+\lstset{%
+	basicstyle={\footnotesize\ttfamily},% footnotesize acceptable for monospace
+	numbers=left,numberstyle=\footnotesize,xleftmargin=2em,% show line numbers, remove this entire line if you don't want the numbers.
+	aboveskip=0pt,belowskip=0pt,%
+	showstringspaces=false,tabsize=2,breaklines=true}
+\floatstyle{ruled}
+\newfloat{listing}{tb}{lst}{}
+\floatname{listing}{Listing}
+
+%
+% Recommended for better-looking tables
+\usepackage{booktabs}
+\usepackage{multirow}
+
+%
+% Keep the \pdfinfo as shown here. There's no need
+% for you to add the /Title and /Author tags.
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+
+% DISALLOWED PACKAGES
+% \usepackage{authblk} -- This package is specifically forbidden
+% \usepackage{balance} -- This package is specifically forbidden
+% \usepackage{CJK} -- This package is specifically forbidden
+% \usepackage{float} -- This package is specifically forbidden
+% \usepackage{flushend} -- This package is specifically forbidden
+% \usepackage{fullpage} -- This package is specifically forbidden
+% \usepackage{geometry} -- This package is specifically forbidden
+% \usepackage{hyperref} -- This package is specifically forbidden
+% \usepackage{navigator} -- This package is specifically forbidden
+% (or any other package that embeds links such as navigator or hyperref)
+% \usepackage{indentfirst} -- This package is specifically forbidden
+% \usepackage{layout} -- This package is specifically forbidden
+% \usepackage{multicol} -- This package is specifically forbidden
+% \usepackage{nameref} -- This package is specifically forbidden
+% \usepackage{savetrees} -- This package is specifically forbidden
+% \usepackage{setspace} -- This package is specifically forbidden
+% \usepackage{stfloats} -- This package is specifically forbidden
+% \usepackage{tabu} -- This package is specifically forbidden
+% \usepackage{titlesec} -- This package is specifically forbidden
+% \usepackage{tocbibind} -- This package is specifically forbidden
+% \usepackage{ulem} -- This package is specifically forbidden
+% \usepackage{wrapfig} -- This package is specifically forbidden
+% DISALLOWED COMMANDS
+% \nocopyright -- Your paper will not be published if you use this command
+% \addtolength -- This command may not be used
+% \balance -- This command may not be used
+% \baselinestretch -- Your paper will not be published if you use this command
+% \clearpage -- No page breaks of any kind may be used for the final version of your paper
+% \columnsep -- This command may not be used
+% \newpage -- No page breaks of any kind may be used for the final version of your paper
+% \pagebreak -- No page breaks of any kind may be used for the final version of your paper
+% \pagestyle -- This command may not be used
+% \tiny -- This is not an acceptable font size.
+% \vspace{- -- No negative value may be used in proximity of a caption, figure, table, section, subsection, subsubsection, or reference
+% \vskip{- -- No negative value may be used to alter spacing above or below a caption, figure, table, section, subsection, subsubsection, or reference
+
+\setcounter{secnumdepth}{2} %May be changed to 1 or 2 if section numbers are desired.
+% 将 section 编号改为大写字母格式 (A, B, C...)
+\renewcommand{\thesection}{\Alph{section}}
+
+% 将 subsection 编号改为 “字母.数字” 格式 (例如 A.1, A.2...) 
+% 或者如果你希望 subsection 也用字母，可以改成 \Alph{subsection}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+% The file aaai2027.sty is the style file for AAAI Press
+% proceedings, working notes, and technical reports.
+%
+
+% Title
+
+% Your title must be in mixed case, not sentence case.
+% That means all verbs (including short verbs like be, is, using,and go),
+% nouns, adverbs, adjectives should be capitalized, including both words in hyphenated terms, while
+% articles, conjunctions, and prepositions are lower case unless they
+% directly follow a colon or long dash
+\title{Supplementary Material}
+\author{
+    Peng Zhang,
+    Heyang Zhao,
+    Jinwen Bai,
+    Wenjian Wang\corresponding
+}
+\affiliations{
+    School of Computer and Information Technology, Shanxi University\\
+    Taiyuan, Shanxi, China\\
+    pengzhang@sxu.edu.cn, zhaoheyang1@sxu.edu.cn, baijinwen1@sxu.edu.cn, wjwang@sxu.edu.cn
+}
+
+\begin{document}
+
+\maketitle
+
+
+
+% Uncomment the following to link to your code, datasets, an extended version or similar.
+% You must keep this block between (not within) the abstract and the main body of the paper.
+% Make sure that you do not de-anonymize yourself with these links.
+% \begin{links}
+%     \link{Code}{https://aaai.org/example/code}
+%     \link{Datasets}{https://aaai.org/example/datasets}
+%     \link{Extended version}{https://aaai.org/example/extended-version}
+% \end{links}
+
+
+
+
+\section{Related Works}
+\label{sec:related_work}
+
+\subsection{CNN- and Transformer-Based Histopathological Image Classification}
+
+CNNs have substantially advanced histopathological image classification through effective feature extraction \citep{bhatt2021cnn,gupta2022deep}. \citet{khayatian2025histopathology} combined EfficientNetV2B0 with CatBoost, obtaining 89.70--93.90\% accuracy across three resolutions on GasHisSDB. \citet{sawant2024hybrid} integrated type-2 fuzzy logic, cuckoo-search preprocessing, and HCSPO optimization into a hybrid CNN, achieving 95.96\% accuracy in eight-class breast cancer classification. Architectural enhancements include the skip-feedback U-Net and Swin Transformer of \citet{qin2024colorectal}, which achieved 95.8\% accuracy, and the attention-enhanced FCEfficientNetB0 of \citet{liu2025focal}, which obtained 99.34\% and 95.97% in binary and eight-class classification, respectively.
+
+ViTs provide an alternative by modeling long-range dependencies and global tissue context through self-attention \citep{touvron2022deit,yuan2021tokens}. \citet{ding2021transformer} introduced sparse interaction and weight sharing, achieving 97.18\% accuracy, while the HGPT of \citet{yong2023histopathological} obtained 94.01\% on NCT-CRC-HE-100K and 98.80\% on GasHisSDB-160. \citet{anand2026transformers} compared Swin Transformer V2 with ConvNeXt V2, with the former reaching 98.5\% accuracy in binary breast cancer classification. Other local--global and hybrid designs include TokenMixer \citep{abimouloud2025advancing}, which achieved 97.02\% and 93.29\% in binary and multiclass classification; GLNet \citep{khan2024glnet}, which obtained 95.8\% in multilabel classification; MaxViT \citep{sriwastawa2024vision}, which yielded 91.57\%; and 5-BNet \citep{jackson2025patch}, which achieved 98.10\% and 98.01\% in eight- and four-class classification. More recently, S-FDFEM \citep{he2026breast} combined deformable spatial convolution, wavelet/Fourier frequency processing, and Transformer-based refinement for classification on BreakHis and BACH.
+
+
+
+\subsection{Diffusion Model and Foundation Model for Image Classification}
+
+Diffusion models have shown promise in image classification by leveraging their denoising process to extract discriminative features. \citet{li2023your} demonstrated that diffusion models can serve as zero-shot classifiers, using the reverse diffusion process to infer class boundaries with minimal labeled data. Similarly, \citet{bhattacharya2025immunodiff} proposed ImmunoDiff, a conditional diffusion model that enhances classification performance through text-guided supervision, capturing intricate feature patterns across iterative timesteps.
+
+Furthermore, foundation models pretrained on large-scale datasets excel in image classification due to their robust feature extraction capabilities. \citet{wang2024pathology} introduced CHIEF, a multimodal model integrating visual and textual pretraining for accurate class prediction. Likewise, \citet{vorontsov2024foundation} developed Virchow, a vision-based model pretrained on extensive datasets, achieving superior generalization in classification tasks by capturing complex semantic and structural patterns.
+
+\section{Dataset Description}
+
+Details of these datasets are summarized in Table~\ref{tab:dataset_structure}. These include three public datasets---BreakHis, NCT-CRC-HE-100K, and GasHisSDB-160 ---as well as one private dataset, ROSE. 
+
+
+
+\textbf{BreakHis} \citep{spanhol2015dataset} is a public dataset comprising eight-class breast cancer histopathology images, with a total of 5,534 images across four magnification levels (40$\times$, 100$\times$, 200$\times$, and 400$\times$). It includes benign subtypes---adenosis (A), fibroadenoma (F), phyllodes tumor (PT), and tubular adenoma (TA)---with image counts ranging from 106 to 264 per subtype per magnification, and malignant subtypes---ductal carcinoma (DC), lobular carcinoma (LC), mucinous carcinoma (MC), and papillary carcinoma (PC)---with image counts ranging from 135 to 903 per subtype per magnification. It is designed to test the model's ability to capture subtle cellular patterns, such as nuclear atypia and glandular arrangements, which are critical for distinguishing between benign and malignant breast cancer subtypes. The dataset's multi-class nature and varying magnifications challenge the model to identify fine-grained differences in cellular morphology.
+
+%\begin{figure*}[t]
+%	\centering
+%	\includegraphics[width=\textwidth]{pic/6.pdf}
+%	\caption{Scatter plots comparing F3-Histo with state-of-the-art models on BreakHis (MD and MI tasks), NCT-CRC-HE-100K, GasHisSDB-160, and ROSE datasets in terms of F1 score and accuracy.}
+%	\label{fig:comparison}
+%\end{figure*}
+
+\textbf{NCT-CRC-HE-100K} \citep{kather2016multi} is a public dataset containing 100,000 colorectal cancer images across nine tissue classes: adipose (ADI, 10,407 images), background (BACK, 10,566 images), debris (DEB, 11,512 images), lymphocytes (LYM, 11,557 images), mucus (MUC, 8,896 images), smooth muscle (MUS, 13,536 images), normal colon mucosa (NORM, 8,763 images), stroma (STR, 10,446 images), and tumor (TUM, 14,317 images). It evaluates the model's capacity to model heterogeneous tissue architectures and complex topological relationships, such as tumor-stroma interfaces. The dataset's diversity in tissue types and structural patterns makes it suitable for assessing the model's ability to handle intricate spatial arrangements in colorectal cancer classification.
+
+\textbf{GasHisSDB-160} \citep{hu2022gashissdb} is a public binary classification dataset of gastric cancer histopathology images, containing 33,284 images, with 20,160 normal and 13,124 abnormal images. It focuses on detecting subtle glandular atypia, which requires precise identification of morphological changes in gastric tissue. The binary classification task emphasizes the model's ability to differentiate between normal and abnormal glandular structures, testing its sensitivity to subtle histopathological features.
+
+\textbf{ROSE} \citep{zhang2023msht} is a private binary classification dataset of whole-slide pancreatic cancer images, collected from Peking Union Medical College Hospital using different scanners (e.g., Hamamatsu NanoZoomer S360 and Leica Aperio AT2) and varying staining protocols (e.g., different H\&E dye concentrations). It contains 4,240 images, with 1,518 positive and 2,722 negative images. This dataset evaluates the model's robustness to variability in imaging conditions and staining protocols, which are common challenges in real-world clinical settings.
+
+%\begin{figure}[h]
+%	\centering
+%	\includegraphics[width=0.95\columnwidth]{pic/4.pdf}
+%	\caption{Sample histopathological images from the BreakHis, NCT-CRC-HE-100K, GasHisSDB-160, and ROSE datasets.}
+%	\label{fig:dataset}
+%\end{figure}
+
+
+\begin{table}[h]
+	\centering
+	\caption{Dataset structure overview}
+	\label{tab:dataset_structure}
+	\footnotesize
+	\renewcommand{\arraystretch}{1.2}
+	\setlength{\tabcolsep}{0.7pt}
+	\begin{tabular}{c c c c c c}
+		\toprule
+		\textbf{Dataset} & \textbf{Subtype} & \textbf{Category} & \textbf{Organ} & \textbf{Total} & \textbf{Access} \\
+		\midrule
+		BreakHis & Multi & 8 & Breast & 5,534 & Public \\
+		NCT-CRC-HE-100K & Multi & 9 & Colorectal & 100,000 & Public \\
+		GasHisSDB-160 & Binary & 2 & Gastric & 33,284 & Public \\
+		ROSE & Binary & 2 & Pancreatic & 4,240 & Private \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+
+
+
+
+
+
+%
+
+
+
+\section{Experimental Implementation Details}
+
+To ensure reproducibility and robustness of the experiments, we conducted all evaluations on a high-performance computing server equipped with an NVIDIA A800 GPU with 80 GB of memory, running Ubuntu 20.04. The F3-Histo framework was implemented using PyTorch 2.0.1 with Python 3.9. All models were trained and tested using CUDA 12.1 for GPU acceleration, ensuring efficient computation for the diffusion-based architecture and graph neural network components. The datasets (BreakHis, NCT-CRC-HE-100K, GasHisSDB-160, and ROSE) were preprocessed to standardize image resolutions to 224$\times$224 pixels, with pixel values normalized to the range [0, 1]. Data augmentation techniques, including random rotations, flips, and color jittering, were applied to enhance model generalization, particularly for handling variations in staining protocols and scanner differences.
+
+The F3-Histo model was trained for 200 epochs with a batch size of 16, using the AdamW optimizer with a learning rate of 1e-4 and a weight decay of 1e-5. The diffusion model component utilized 1000 timesteps for the forward and reverse processes, with feature extraction performed at 10 evenly spaced timesteps (K=10) for the classification branch. The TMM module was configured with a channel dimension C=512, and the DGFA module employed a two-layer GAT with 8 attention heads per layer. The ACB strategy adjusted sampling rates dynamically, with hyperparameters set as follows: $\theta_{\text{FID}}=50$, $T_{\text{switch}}=100$, $\delta_{\textit{dec}}=0.05$, $\eta=0.1$, and $T_{\textit{adj}}=10$. The total loss was balanced with $\lambda=0.5$, and the focal loss used $\alpha=0.25$ and $\gamma=2.0$. Model checkpoints were saved based on the best validation F1 score, and early stopping was applied with a patience of 20 epochs to prevent overfitting. Each experiment was repeated five times with different random seeds to ensure statistical reliability, and the reported metrics represent the mean performance across these runs.
+
+\section{Experimental Results}
+
+%\subsection{Performance Visualization}
+%To visually illustrate F3-Histo's superior performance relative to state-of-the-art models, Figure~\ref{fig:comparison} presents scatter plots comparing accuracy versus F1 score across the BreakHis (MD at 40$\times$, 100$\times$, 200$\times$, 400$\times$, and MI), NCT-CRC-HE-100K, GasHisSDB-160, and ROSE datasets. These visualizations include a selection of representative models to ensure clarity and highlight key comparisons. They consistently position F3-Histo at the top-right quadrant, indicating higher accuracy and F1 scores compared to competing methods. This graphical representation underscores F3-Histo's enhanced capability to capture subtle histopathological patterns, such as cellular morphology variations, and complex topological relationships, like tissue architecture interactions, across diverse cancer types and imaging conditions, thereby confirming its robust generalization and discriminative performance.
+
+
+
+
+\begin{table*}[h!]
+	\centering
+	\caption{5-Fold Cross-Validation Results of F3-Histo on BreakHis (Magnification-Dependent, MD Task)}
+	\label{tab:breakhis_md_5fold}
+	\small
+	\renewcommand{\arraystretch}{1.15}
+	\setlength{\tabcolsep}{5pt}
+	\begin{tabular}{lcccccccccc}
+		\toprule
+		\multirow{2}{*}{\textbf{Fold / Metric}} & \multicolumn{4}{c}{\textbf{40$\times$}} & \multicolumn{4}{c}{\textbf{100$\times$}} \\
+		\cmidrule(lr){2-5} \cmidrule(lr){6-9}
+		& \textbf{Acc (\%)} & \textbf{Pre (\%)} & \textbf{Rec (\%)} & \textbf{F1 (\%)} & \textbf{Acc (\%)} & \textbf{Pre (\%)} & \textbf{Rec (\%)} & \textbf{F1 (\%)} \\
+		\midrule
+		Fold 1 & 98.24 & 98.15 & 98.05 & 98.10 & 97.91 & 97.38 & 97.60 & 97.49 \\
+		Fold 2 & 98.05 & 97.98 & 97.88 & 97.93 & 97.75 & 97.20 & 97.45 & 97.32 \\
+		Fold 3 & 98.18 & 98.10 & 97.95 & 98.02 & 97.88 & 97.32 & 97.58 & 97.45 \\
+		Fold 4 & 97.92 & 97.85 & 97.72 & 97.78 & 97.68 & 97.12 & 97.38 & 97.25 \\
+		Fold 5 & 98.11 & 98.03 & 97.89 & 97.96 & 97.89 & 97.33 & 97.59 & 97.46 \\
+		\midrule
+		\textbf{Mean $\pm$ Std} & \textbf{98.10$\pm$0.12} & \textbf{98.02$\pm$0.11} & \textbf{97.91$\pm$0.12} & \textbf{97.95$\pm$0.11} & \textbf{97.82$\pm$0.10} & \textbf{97.27$\pm$0.10} & \textbf{97.52$\pm$0.09} & \textbf{97.38$\pm$0.10} \\
+		\midrule\midrule
+		\multirow{2}{*}{\textbf{Fold / Metric}} & \multicolumn{4}{c}{\textbf{200$\times$}} & \multicolumn{4}{c}{\textbf{400$\times$}} \\
+		\cmidrule(lr){2-5} \cmidrule(lr){6-9}
+		& \textbf{Acc (\%)} & \textbf{Pre (\%)} & \textbf{Rec (\%)} & \textbf{F1 (\%)} & \textbf{Acc (\%)} & \textbf{Pre (\%)} & \textbf{Rec (\%)} & \textbf{F1 (\%)} \\
+		\midrule
+		Fold 1 & 97.72 & 96.88 & 96.95 & 96.91 & 98.15 & 98.20 & 97.95 & 97.97 \\
+		Fold 2 & 97.51 & 96.62 & 96.71 & 96.66 & 97.90 & 97.95 & 97.70 & 97.72 \\
+		Fold 3 & 97.68 & 96.80 & 96.85 & 96.82 & 98.08 & 98.14 & 97.88 & 97.91 \\
+		Fold 4 & 97.55 & 96.65 & 96.73 & 96.69 & 97.88 & 97.94 & 97.68 & 97.70 \\
+		Fold 5 & 97.69 & 96.80 & 96.86 & 96.83 & 98.09 & 98.17 & 97.89 & 97.92 \\
+		\midrule
+		\textbf{Mean $\pm$ Std} & \textbf{97.63$\pm$0.09} & \textbf{96.75$\pm$0.11} & \textbf{96.82$\pm$0.10} & \textbf{96.80$\pm$0.10} & \textbf{98.02$\pm$0.12} & \textbf{98.08$\pm$0.12} & \textbf{97.82$\pm$0.11} & \textbf{97.84$\pm$0.12} \\
+		\bottomrule
+	\end{tabular}
+\end{table*}
+
+
+
+\begin{table*}[h!]
+	\centering
+	\caption{5-Fold Cross-Validation Performance of F3-Histo across BreakHis (MI), NCT-CRC-HE-100K, GasHisSDB-160, and ROSE Datasets}
+	\label{tab:other_datasets_5fold}
+	\small
+	\renewcommand{\arraystretch}{1.15}
+	\setlength{\tabcolsep}{5pt}
+	\begin{tabular}{lcccccccccc}
+		\toprule
+		\multirow{2}{*}{\textbf{Fold / Metric}} & \multicolumn{4}{c}{\textbf{BreakHis (MI)}} & \multicolumn{4}{c}{\textbf{NCT-CRC-HE-100K}} \\
+		\cmidrule(lr){2-5} \cmidrule(lr){6-9}
+		& \textbf{Acc (\%)} & \textbf{Pre (\%)} & \textbf{Rec (\%)} & \textbf{F1 (\%)} & \textbf{Acc (\%)} & \textbf{Pre (\%)} & \textbf{Rec (\%)} & \textbf{F1 (\%)} \\
+		\midrule
+		Fold 1 & 95.62 & 95.80 & 95.82 & 95.78 & 99.45 & 99.41 & 99.43 & 99.42 \\
+		Fold 2 & 95.31 & 95.51 & 95.53 & 95.48 & 99.36 & 99.30 & 99.34 & 99.31 \\
+		Fold 3 & 95.55 & 95.75 & 95.76 & 95.71 & 99.42 & 99.37 & 99.40 & 99.38 \\
+		Fold 4 & 95.38 & 95.58 & 95.60 & 95.55 & 99.38 & 99.32 & 99.35 & 99.33 \\
+		Fold 5 & 95.50 & 95.71 & 95.74 & 95.68 & 99.44 & 99.40 & 99.43 & 99.41 \\
+		\midrule
+		\textbf{Mean $\pm$ Std} & \textbf{95.48$\pm$0.12} & \textbf{95.67$\pm$0.12} & \textbf{95.69$\pm$0.12} & \textbf{95.64$\pm$0.12} & \textbf{99.41$\pm$0.04} & \textbf{99.36$\pm$0.05} & \textbf{99.39$\pm$0.04} & \textbf{99.37$\pm$0.05} \\
+		\midrule\midrule
+		\multirow{2}{*}{\textbf{Fold / Metric}} & \multicolumn{4}{c}{\textbf{GasHisSDB-160}} & \multicolumn{4}{c}{\textbf{ROSE}} \\
+		\cmidrule(lr){2-5} \cmidrule(lr){6-9}
+		& \textbf{Acc (\%)} & \textbf{Pre (\%)} & \textbf{Rec (\%)} & \textbf{F1 (\%)} & \textbf{Acc (\%)} & \textbf{Pre (\%)} & \textbf{Rec (\%)} & \textbf{F1 (\%)} \\
+		\midrule
+		Fold 1 & 99.35 & 99.28 & 99.29 & 99.22 & 95.98 & 95.93 & 95.90 & 95.91 \\
+		Fold 2 & 99.24 & 99.15 & 99.16 & 99.09 & 95.72 & 95.68 & 95.65 & 95.66 \\
+		Fold 3 & 99.32 & 99.25 & 99.26 & 99.19 & 95.91 & 95.87 & 95.84 & 95.85 \\
+		Fold 4 & 99.27 & 99.19 & 99.20 & 99.13 & 95.80 & 95.76 & 95.73 & 95.74 \\
+		Fold 5 & 99.32 & 99.23 & 99.25 & 99.17 & 95.89 & 95.86 & 95.83 & 95.84 \\
+		\midrule
+		\textbf{Mean $\pm$ Std} & \textbf{99.30$\pm$0.04} & \textbf{99.22$\pm$0.05} & \textbf{99.23$\pm$0.05} & \textbf{99.16$\pm$0.05} & \textbf{95.86$\pm$0.10} & \textbf{95.82$\pm$0.10} & \textbf{95.79$\pm$0.10} & \textbf{95.80$\pm$0.10} \\
+		\bottomrule
+	\end{tabular}
+\end{table*}
+
+\subsection{Robustness Performance of F3-Histo}
+\label{sec:appendix_5fold}
+
+To evaluate the stability, robustness, and statistical consistency of the proposed \textbf{F3-Histo} model across diverse sample distributions, we conduct comprehensive 5-fold cross-validation experiments across all evaluated datasets and tasks: BreakHis (Magnification-Dependent, MD and Magnification-Independent, MI), NCT-CRC-HE-100K, GasHisSDB-160, and ROSE. 
+
+In each fold, the datasets are stratified into training, validation, and test subsets to preserve the underlying class distributions. We report Accuracy (Acc \%), Precision (Pre \%), Recall (Rec \%), and F1-Score (F1 \%) for each individual fold, along with the mean and standard deviation ($\text{Mean} \pm \text{Std}$) across all 5 folds.
+
+\subsubsection{BreakHis Dataset (Magnification-Dependent, MD Task)}
+Table~\ref{tab:breakhis_md_5fold} details the 5-fold cross-validation performance for the 8-class classification task on the BreakHis dataset across all four magnification factors ($40\times$, $100\times$, $200\times$, and $400\times$).
+
+\subsubsection{BreakHis (MI), NCT-CRC-HE-100K, GasHisSDB-160, and ROSE Datasets}
+Table~\ref{tab:other_datasets_5fold} presents the fold-by-fold and overall 5-fold cross-validation results across the BreakHis (MI) mixed-magnification task, NCT-CRC-HE-100K (9-class colorectal tissue), GasHisSDB-160 (gastric cancer), and ROSE (pancreatic cancer) datasets.
+
+\subsection{Multi-dimensional Performance Visualization}
+\label{sec:vis_performance}
+
+To provide a more intuitive and comprehensive evaluation of the individual contributions of our core components, we present multi-dimensional performance visualizations in Figure~\ref{fig:ablation}. 
+
+Specifically, the radar charts offer a holistic view of the balanced improvements across all key evaluation metrics (Accuracy, Precision, Recall, and F1-score) for each histopathology dataset. Concurrently, the line charts trace the incremental performance trajectories as we progressively integrate the Timestep-modulated Mamba (TMM), Dynamic Graph Feature Aggregator (DGFA), and Adaptive Class Balance (ACB) modules. These visual analyses mathematically and visually substantiate the synergistic effects of our proposed strategies, demonstrating that their joint integration consistently drives F3-Histo to achieve optimal and robust classification performance across diverse clinical domains.
+
+\begin{figure*}[t!]
+	\centering
+	\includegraphics[width=0.85\textwidth]{fig_ablation_radar.pdf}
+	\caption{Radar and line charts illustrating the performance of F3-Histo's components across BreakHis, NCT-CRC-HE-100K, GasHisSDB-160, and ROSE datasets.}
+	\label{fig:ablation}
+\end{figure*}
+
+
+
+\begin{figure*}[t]
+	\centering
+	\includegraphics[width=0.95\textwidth]{fig_tsne.pdf}
+	\caption{t-SNE visualizations of F3-Histo feature embeddings  and class proportion pie charts for BreakHis, NCT-CRC-HE-100K, GasHisSDB-160, and ROSE datasets.}
+	\label{fig:tsne}
+\end{figure*}
+
+
+\subsection{t-SNE Feature Visualization}
+
+Figure~\ref{fig:tsne} presents t-SNE visualizations of feature embeddings extracted by F3-Histo for BreakHis, NCT-CRC-HE-100K, GasHisSDB-160, and ROSE datasets, with pie charts in the upper half showing class proportions to contextualize dataset distributions. The t-SNE plots in the lower half demonstrate the separability of histopathological classes in the feature space, reflecting the effectiveness of F3-Histo's feature flow framework. By leveraging the timestep-wise dynamic supervision of diffusion models and the DGFA, F3-Histo captures complex spatial topological relationships, such as tumor-stroma interfaces and glandular architectures, resulting in well-separated clusters in the t-SNE visualizations. The TMM module further enhances feature discriminability by optimizing long-range dependencies and timestep-specific patterns, enabling precise differentiation of subtle histopathological features across diverse cancer types. These clear class separations in the t-SNE plots underscore the robustness and ingenuity of F3-Histo's design in modeling deep semantic information and achieving superior histopathological image classification.
+
+
+
+\subsection{Analysis of Misclassification Cases}
+The classification of histopathological images remains a challenging task due to the inherent complexity of tissue structures and subtle variations across different cancer subtypes, as illustrated in Figure~\ref{fig:misclassification_examples}. This figure presents examples of misclassification cases from the BreakHis, NCT-CRC-HE-100K, GasHisSDB-160, and ROSE datasets, highlighting instances where the F3-Histo framework or competing models failed to accurately identify pathological patterns. Common sources of error include the presence of overlapping cellular structures, ambiguous boundaries between benign and malignant regions, and variations in staining quality across datasets, which can obscure critical diagnostic features.
+
+These challenges are particularly pronounced in multi-classification tasks, where intra-class similarities and inter-class differences demand robust feature extraction and dynamic supervision. The observed errors suggest that while F3-Histo effectively captures deep semantic information and topological relationships through its feature flow-aware mechanism, certain cases may require enhanced attention to local context or improved handling of noise and artifacts. This analysis underscores the need for ongoing refinement in model design, potentially through advanced preprocessing techniques or adaptive learning strategies, to address these persistent difficulties in histopathological image analysis.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.95\columnwidth]{fig_misclassification.pdf}
+	\caption{Examples of misclassification cases across BreakHis, NCT-CRC-HE-100K, GasHisSDB-160, and ROSE datasets}
+	\label{fig:misclassification_examples}
+\end{figure}
+
+
+\section{Limitations and Future Work}
+\label{sec:appendix_limitations}
+
+Current limitations of F3-Histo include its sole reliance on single-modality H\&E images, missing genomic or molecular cues; non-trivial computational overhead from multi-timestep processing, which increases inference latency and memory usage; and vulnerability to severe artifacts like tissue folding or extreme staining variations that may disrupt the feature flow. The dynamic balancing mechanism also struggles with extremely rare subtypes where sample sizes are too small to build reliable trajectories.
+
+Future work will focus on multimodal integration by incorporating genomic and clinical data, model acceleration through lightweight diffusion variants and knowledge distillation, and improved robustness via unsupervised domain adaptation and few-shot learning for rare classes. Clinical deployment will be facilitated by developing interpretable interfaces and conducting prospective validations in real-world diagnostic workflows.
+
+
+
+\appendix
+
+\section*{Acknowledgments}
+This work was supported in part by the National Natural Science Foundation of China (62506220, 62476157) and the Fundamental Research Program of Shanxi Province (202403021222024).
+
+\bibliography{refs}
+
+
+
+\end{document}

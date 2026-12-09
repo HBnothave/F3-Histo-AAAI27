@@ -1,0 +1,756 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage{aaai2027}  % DO NOT CHANGE THIS
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{makecell}
+\usepackage{pifont}   % For \ding
+\usepackage{array}    % For column formatting
+\usepackage{algorithmic}
+
+\pdfinfo{
+/TemplateVersion (2027.2)
+}
+
+\setcounter{secnumdepth}{0} %May be changed to 1 or 2 if section numbers are desired.
+
+\title{Feature Flow-Aware Temporal Evolution Dynamics Supervision for Enhanced Pathological Image Classification}
+\author{
+    Peng Zhang\textsuperscript{1},
+    Heyang Zhao\textsuperscript{1},
+    Jinwen Bai\textsuperscript{1},
+    Wenjian Wang\textsuperscript{1,2}\corresponding
+}
+\affiliations{
+    \textsuperscript{1}School of Computer and Information Technology, Shanxi University, Taiyuan, 030006, China\\
+    \textsuperscript{2}Key Laboratory of Computational Intelligence and Chinese Information Processing (Shanxi University), Ministry of Education, Taiyuan, 030006, China\\
+    \{pengzhang, zhaoheyang1, baijinwen1, wjwang\}@sxu.edu.cn
+}
+
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Histopathology remains the gold standard for cancer diagnosis. However, existing pixel-based models are confined to static spatial operations, ignoring the potential of temporal dynamics of pathological state transitions to characterizing cellular spatial topology. This limitation hinders their ability to capture dynamic cellular evolution and model complex spatiotemporal relationships. Here, we introduce F3-Histo, the first unified feature flow-aware temporally evolving dynamic framework for histopathology image classification. This framework progressively refines discriminative features via timestep-wise supervision, structural enhancement, and semantic aggregation, while also incorporating adaptive class balance mitigation. First, F3-Histo employs its core feature flow mechanism to dynamically integrate supervision at each reverse diffusion timestep, guiding feature maps to comprehensively capture hierarchical semantic structures. Furthermore, a dynamic graph-based feature aggregation strategy adaptively learns weights for feature vectors generated at different timesteps via a graph neural network, enabling the accurate modeling of the complex spatiotemporal topology relationships. Extensive evaluations across diverse datasets featuring varying image quality, staining protocols, and scanners demonstrate that F3-Histo achieves state-of-the-art performance in both binary and multi-class classification tasks.
+\end{abstract}
+
+\begin{links}
+\link{Code}{https://github.com/HBnothave/F3-Histo-AAAI27}
+\end{links}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Image classification serves as the cornerstone of medical image analysis, directly impacting clinical diagnosis and treatment decisions \citep{deepa2011survey,rajpurkar2023current}. While conventional practice heavily relies on manual interpretation by physicians—a time-consuming, subjective, and expertise-constrained process \citep{chlap2021review}—recent advances in deep learning have revolutionized this domain by enabling automated feature extraction and AI-driven classification \citep{li2014medical,luo2025lesionfusion,liu2026hilbert}. As the gold standard for diagnosis, histopathology reveals critical indicators like tumor cell characteristics and invasion status. However, unlike natural images, histopathological images exhibit highly uniform tones due to H\&E staining and present significant similarity across identical anatomical sites \citep{gurcan2009histopathological,spanhol2015dataset}. Consequently, distinguishing subtle disease subtypes relies on capturing spatial topological relationships—such as the spatial arrangement and structural patterns of cells and tissues—making the accurate modeling of these topological structures crucial.
+
+In recent years, deep learning has substantially advanced histopathological image classification. CNN-based methods effectively capture local textures and fine-grained morphological patterns \citep{parmar2018image,kattenborn2021review,sawant2024hybrid,liu2025focal,khayatian2025histopathology}, while Vision Transformers and CNN--Transformer hybrids model long-range dependencies and global tissue context \citep{vaswani2017attention,khan2024glnet,abimouloud2025advancing,jackson2025patch}. Building on these architectures, pathology foundation models pretrained on large-scale visual or multimodal data have further improved transferability and generalization across downstream tasks \citep{wang2024pathology,vorontsov2024foundation}. These frameworks typically follow natural image processing paradigms by feeding entire images or patches into the network for end-to-end feature extraction. Although achieving satisfactory classification performance, existing methods suffer from a fundamental limitation: they neglect the temporal dynamics inherent in pathological morphological features. This limitation manifests in two primary challenges: (1) Inability to capture deep semantic information within images. (2) Weak modeling capabilities for complex spatial topological relationships between tissues and cells. This hinders the accurate depiction of tissue structure distribution and interaction patterns. A comprehensive review of CNN-, Transformer-, and foundation-model-based histopathological image classification is provided in \textit{suppl}.
+
+To overcome the inherent limitations of pixel-based learning paradigms, we propose \textbf{F3-Histo}, the first unified \textbf{f}eature \textbf{f}low-aware dynamic modeling \textbf{f}ramework (F3) for histopathology image classification. Unlike static pixel-level classification methods, F3-Histo introduces a temporally evolving dynamic supervision mechanism. This mechanism generates sequential intermediate state features through collaborative supervision of multiple layers of feature flows. This not only enables asynchronous aggregation and integration of image evolution features across pathology transformation sequences at different scales, from cells to tissues, but also accurately models the deep semantic information and complex spatiotemporal topological relationships inherent in histopathology images.
+
+We conduct a comprehensive evaluation across four distinct histopathology datasets spanning multiple organs, diseases, and scales. Experimental results show that F3-Histo achieves the state-of-the-art (SOTA) in multiple different classification tasks compared with CNN-based, ViT-based, cutting-edge diffusion classifiers and foundation models. The main contributions of this paper are summarized as: (i) We pioneered a feature flow-aware temporally evolving dynamically supervised classification framework, introducing the first pathological model that can capture, model, and exploit the dynamic spatiotemporal evolution patterns of features in classification tasks.
+(ii) We propose an adaptive dynamic graph feature aggregation strategy. By leveraging graph neural networks to adaptively weight and aggregate asynchronously generated feature vectors at each diffusion timestep, thereby enhancing the discriminative information across different semantic levels.
+(iii) We provide comprehensive experimental validation across diverse pathology data with varying image quality, staining protocols, and scanners, demonstrating its outstanding performance across various pathological conditions and network architectures.
+
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Overview}
+
+\begin{figure*}[!t]
+	\centering
+	\includegraphics[width=\textwidth]{pic/kuangjia.png}
+	\caption{Overview of the F3-Histo model framework. (a) Reconstruction branch reconstructs features from noisy inputs into clean representations. (b) Classification branch extracts and fuses feature vectors across multiple timesteps for classification. (c) TMM incorporates deep separable and extended convolutions to optimize feature representations. (d) TM-SSM structure, embedded within TMM, modulates parameters based on timesteps. (e) DGFA component employs a graph neural network to adaptively learn weights and aggregation orders for feature vectors from different timesteps. (f) ACB mechanism dynamically adjusts dataset balance based on training steps.}
+	\label{fig:kuangjia}
+\end{figure*}
+
+The F3-Histo framework models histopathological feature evolution as a dynamic process across multiple timesteps by leveraging diffusion models as its foundational architecture (Figure~\ref{fig:kuangjia}). Motivated by the alignment between cellular dynamic evolution and the reverse diffusion process, F3-Histo generates hierarchical intermediate state features that transition progressively from global contours to local details, facilitating the modeling of complex spatial topological relationships. In practice, an original histopathology image $x_0$ undergoes forward diffusion, while the subsequent reverse process integrates supervised flow information to guide feature evolution. At the core of this architecture, a timestep-modulated mamba (TMM) mechanism, incorporating a timestep-modulated selective scanning mechanism (TM-SSM), dynamically optimizes feature maps by capturing long-range dependencies and timestep-specific semantic patterns. These multi-timestep feature maps are then aggregated via a dynamic graph feature aggregator (DGFA) using graph neural networks to learn adaptive weights and orders, followed by an MLP for final classification. Additionally, an adaptive class balance (ACB) strategy is integrated to mitigate dataset imbalances and ensure robust training.
+
+\subsection{Timestep-wise Asynchronous Feature Aggregation}
+
+This is achieved through a dual-branch architecture: a reconstruction branch that optimizes image reconstruction and balances class distributions via ACB, and a classification branch that aggregates asynchronous features for category prediction.
+
+\textbf{\textit{The reconstruction branch}} (blue region in Figure~\ref{fig:kuangjia}    (a)) focuses on generating high-quality images from noisy inputs while ensuring balanced class distributions to support robust feature extraction in the classification branch. The reverse diffusion process employs a U-shaped encoder-decoder architecture, enhanced by the timestep-modulated mamba module to capture long-range dependencies and restore detailed topological features critical for histopathological analysis.
+
+To mitigate class imbalance, the adaptive class balance (ACB) strategy (Figure~\ref{fig:kuangjia} (f)) dynamically adjusts the training data based on the sampling rate \( S_k \) at training round \( k \). When \( S_k \) is negative, undersampling is applied to reduce overrepresented classes. When \( S_k \) is positive, the strategy decides between direct oversampling or generating samples via the diffusion model, depending on the generation quality measured by the Fréchet Inception Distance (FID). The sampling rate \( S_k \) is defined as:
+\begin{align}
+	S_k &= \alpha_k \cdot \mathbb{I}(\text{FID}_k > \theta_{\text{FID}}) \cdot \mathbb{I}(k < T_{\text{switch}}) \notag \\
+	&\quad + \alpha_k \cdot \mathbb{I}(\text{FID}_k \leq \theta_{\text{FID}}) \cdot \mathbb{I}(k < T_{\text{switch}}) \notag \\
+	&\quad + \beta_k \cdot \mathbb{I}(k \geq T_{\text{switch}}),
+	\label{eq:sampling_rate}
+\end{align}
+where \( \alpha_k \) governs oversampling (if \( \text{FID}_k > \theta_{\text{FID}} \)) or diffusion model-generated samples (if \( \text{FID}_k \leq \theta_{\text{FID}} \)), \( \beta_k \) is the undersampling rate, \( \theta_{\text{FID}} \) is the FID threshold, \( T_{\text{switch}} \) is the round threshold for switching to undersampling, and \( \mathbb{I} \) is the indicator function. The parameters \( \alpha_k \) and \( \beta_k \) evolve dynamically through updates:
+\begin{align}
+	\alpha_{k+1} = \alpha_k \left(1 - \delta_{\textit{dec}} \cdot \mathbb{I}(k\!\!\!\!\mod T_{\textit{adj}} = 0)\right),
+	\label{eq:alpha_update}
+\end{align}
+\begin{align}
+	\beta_{k+1} = \beta_k + \eta (1 - \beta_k) \cdot \mathbb{I}(k\!\!\!\!\mod T_{\textit{adj}} = 0),
+	\label{eq:beta_update}
+\end{align}
+where \( \delta_{\textit{dec}} \) is the decay factor for \( \alpha_k \), \( \eta \) is the growth factor for \( \beta_k \), and \( T_{\textit{adj}} \) is the adjustment interval.
+
+The reconstruction branch is optimized by minimizing the mean squared error (MSE) between the predicted noise \( \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) \) and the true noise \( \boldsymbol{\epsilon} \):
+\begin{align}
+	\mathcal{L}_{\textit{diffusion}} = \mathbb{E}_{t, \mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \|\boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t)\|_2^2 \right],
+	\label{eq:diffusion_loss}
+\end{align}
+where \( \mathbf{x}_t \) is the noisy image at timestep \( t \), and \( \mathbf{x}_0 \) is the original image. Balancing the training data through ACB thus ensures robust and representative feature extraction, which in turn enhances the ability of the classification branch to model complex histopathological patterns across all classes.
+
+\textbf{\textit{The classification branch}} (green region in Figure~\ref{fig:kuangjia}  (b)) extracts and aggregates asynchronous feature vectors to achieve precise histopathology subtype classification. Feature vectors \( f_{t_k} = \phi(\mathbf{x}_{t_k}, t_k) \) are extracted at \( K \) timesteps \( t_1, t_2, \ldots, t_K \) during the reverse diffusion process, where \( \phi \) is the base feature extractor and the features are taken from the multi-scale encoder outputs. For each timestep \( t_k \), the TMM module optimizes \( f_{t_k} \) into \( \tilde{f}_{t_k} \) by integrating depth-separable and dilated convolutions, followed by a timestep-modulated selective scan that adjusts feature weights based on noise levels. To fuse these features, the dynamic graph feature aggregator employs a graph attention network (GAT) to learn adaptive weights and aggregation orders. The DGFA constructs a graph with nodes \( \tilde{f}_{t_k} \), updates them via attention-based message passing, and produces the aggregated feature.
+
+The classification branch is optimized using the focal loss to address residual class imbalance:
+\begin{align}
+	\mathcal{L}_{\textit{classification}} = \mathbb{E}_{\mathbf{x}_0, y} \left[ -\alpha (1 - p_t)^\gamma \log(p_t) \right],
+	\label{eq:classification_loss}
+\end{align}
+where $p_t$ is the predicted probability for the true class $y$, $\alpha$ is the balancing factor that adjusts the weight of different classes, and $\gamma$ is the focusing parameter that reduces the contribution of easily classified samples, emphasizing hard-to-classify histopathological patterns. The total loss combines both objectives:
+\begin{align}
+	\mathcal{L} = \mathcal{L}_{\textit{diffusion}} + \lambda \mathcal{L}_{\textit{classification}},
+	\label{eq:total_loss}
+\end{align}
+where $\lambda$ is a weighting hyperparameter.
+
+In general, the reconstruction branch generates balanced data via ACB, the classification branch aggregates timestep-specific features for accurate prediction, and their complementary interaction enables F3-Histo to perform classification based on dynamic feature flow rather than pixel-level representations.
+
+\subsection{Timestep-modulated Mamba (TMM)}The TMM module is a critical component of the F3-Histo framework, designed to extract and optimize asynchronous feature vectors for histopathology image classification. Built upon the Mamba architecture, TMM enhances feature discriminability by integrating depth-separable convolution ($\text{Dep-Conv1D}$) and dilated convolution ($\text{Dil-Conv1D}$) to capture long-range dependencies and multi-scale contextual information. To adapt to the varying noise levels in the diffusion process, TMM incorporates a timestep-modulated selective scanning mechanism (TM-SSM, Fig~\ref{fig:kuangjia} (c)) to improve the capture of timestep-specific topological patterns.  The TMM processing pipeline begins with an input feature $X_{\text{in}}$ (typically the asynchronous feature vector $f_{t_k}$ extracted at timestep $t_k$). The input is projected into a $C/2$-dimensional embedding space $X_{\text{proj}} = \text{Linear}(C, C/2)(X_{\text{in}})$ and processed through two parallel branches. The modulation pathway applies a depth-separable convolution followed by an activation $\sigma$ and a selective scan, yielding $\tilde{X}_1 = \text{Scan}(\sigma(\text{Dep-Conv1D}(X_{\text{proj}})))$ to capture sequence dependencies. Concurrently, the dilated convolution branch captures multi-scale spatial information as $X_2 = \sigma(\text{Dil-Conv1D}(X_{\text{proj}}))$. The outputs are concatenated and projected back to the $C$-dimensional space to generate the optimized feature:
+\begin{equation}
+\tilde{f}{t_k} = \text{TMM}(f{t_k}) = \text{Linear}\Big( \text{Concat}\big( \tilde{X}_1, X_2 \big) \Big).
+\label{eq:tmm_output}
+\end{equation}  To incorporate timestep modulation, TMM employs TM-SSM within the $\textit{Scan}$ operation by modulating the SSM parameters ($A, B, C, D$) with timestep embeddings to adapt to diffusion noise levels. Given an input feature $u \in \mathbb{R}^{b \times l \times d}$ and timestep $t \in \mathbb{R}^b$, a timestep embedding $e_t = \text{Embedding}(t) \in \mathbb{R}^{b \times d}$ is computed and fused to obtain $u' = u + e_t$. The SSM parameters are generated via linear projection and splitting as $(\delta, B', C') = \text{Split}(\text{Linear}(u'), [d_r, n, n])$, with the step size modulated as $\delta' = \text{Softplus}(\text{Linear}(\delta))$.  The state transition matrix and input projection are discretized as $\Delta A = \exp(\delta' \otimes A)$ and $\Delta B u = (B' \otimes u') \cdot \delta'$, where $\otimes$ denotes tensor expansion along sequence dimensions. The modulated state $z$ and the final output sequence $v$ are then computed at each sequence position $i$ as:
+\begin{align}
+z_{i+1} &= \Delta A[:, i] z_i + \Delta B u[:, i], \\
+v_i &= (z_i C'[:, i]) \cdot \sigma(e_t) + u'_i \cdot D,
+\label{eq:ssm_update}
+\end{align}
+where $\sigma(e_t)$ modulates the output to adapt to diffusion noise levels, and $D \in \mathbb{R}^d$ is a learnable skip connection initialized as ones to stabilize training. This formulation allows TM-SSM to extract crucial topological patterns across varying diffusion timesteps, which benefits the subsequent feature flow evolution.
+
+\subsection{Dynamic Graph Feature Aggregator (DGFA)}
+\label{sec:dgfa}
+To enhance the feature aggregation process in the F3-Histo framework, we design the DGFA (Figure~\ref{fig:kuangjia} (e)) to replace the fixed exponential weighting mechanism with GNN. DGFA treats the multi-timestep feature vectors \( f_{t_1}, f_{t_2}, \dots, f_{t_K} \), extracted from the reverse diffusion process, as nodes in a graph. By leveraging a GAT, DGFA dynamically learns adaptive weights and an implicit aggregation order, emphasizing semantically relevant features while suppressing noisy ones through low aggregation weights.
+
+The DGFA begins by constructing a graph where each node corresponds to a timestep feature \( f_{t_k} \in \mathbb{R}^d \), augmented with timestep encoding: \( f'_{t_k} = f_{t_k} + \text{TE}(t_k) \), where \(\text{TE}\) is a learnable encoding capturing timestep order. Edges are established based on temporal proximity (e.g., directed edges from \( t_k \) to \( t_{k+1} \)) and feature similarity (e.g., cosine similarity exceeding a learnable threshold \( \theta \)).
+
+A GAT with \( L = 2 \) layers updates node representations. For each layer \( l \), the updated hidden state for node \( t_k \) is:
+\begin{align}
+	h^{(l+1)}_{t_k} = \text{LeakyReLU} \left( \sum_{j \in \mathcal{N}(k)} \alpha_{kj} W^{(l)} h^{(l)}_{t_j} \right), \label{eq:node_update}
+\end{align}
+where \( h^{(0)}_{t_k} = f'_{t_k} \), \( \mathcal{N}(k) \) denotes neighbors, \( W^{(l)} \) is a linear transformation, and \(\text{LeakyReLU}\) is used to ensure robust gradient flow for histopathological features across varying noise levels. The attention coefficient \( \alpha_{kj} \) is computed as:
+\begin{align}
+	e_{kj} &= \text{LeakyReLU}(a^T [W h^{(l)}_{t_k} || W h^{(l)}_{t_j}]), \label{eq:attn_score}
+\end{align}
+\begin{align}
+	\alpha_{kj} &= \frac{\exp(e_{kj})}{\sum_{m \in \mathcal{N}(k)} \exp(e_{km})}, \label{eq:attn_coeff}
+\end{align}
+where \( a \) is a learnable vector, and \( || \) denotes concatenation. The use of LeakyReLU in both the attention mechanism and node updates ensures consistent gradient propagation, particularly for noisy early-timestep features.
+
+The final node representations \( H = [h_{t_1}; \dots; h_{t_K}] \in \mathbb{R}^{K \times d} \) are used to compute a global weight vector \( w = \text{softmax}(z) \in \mathbb{R}^K \) with \( z = \text{MLP}(\text{mean}(H)) \); the L1 penalty is imposed on the pre-softmax scores \( z \) rather than on the normalized weights, since \( \|w\|_1 = 1 \) for any softmax output, penalizing \( w \) adds only a constant. The aggregated feature is:
+\begin{align}
+	f_{\text{agg}} = \sum_{k=1}^K w_k \cdot h_{t_k}, \label{eq:dgfa_agg}
+\end{align}
+where \( w_k \) are learned weights from the GAT's attention mechanism, and \( h_{t_k} \) are updated node representations (Eq.~(\ref{eq:node_update})). This aggregated feature \( f_{\text{agg}} \in \mathbb{R}^d \) captures a comprehensive representation of topological patterns, such as tumor-stroma interfaces and cellular arrangements. The feature is fed into a multi-layer perceptron classifier \( h \), consisting of three linear layers with LeakyReLU activations and dropout, followed by a softmax \( \hat{y} = h(f_{\text{agg}}) \) output to predict the category.
+
+Optionally, a sorting score \( s_k = \text{MLP}(h_{t_k}) \) reorders nodes before aggregation to optimize the sequence. DGFA replaces the original aggregation in the classification branch (Figure~\ref{fig:kuangjia}), trained end-to-end with the total loss in Eq.~(\ref{eq:total_loss}), augmented by \( \mathcal{L}_{reg} = \mu \|z\|_1 \) (\( \mu = 0.01 \)) on the pre-softmax scores to encourage sparse aggregation weights.
+
+This dynamic approach captures inter-timestep dependencies, improving the modeling of histopathological topological relationships compared to fixed weighting.
+
+\begin{table*}[t]
+    \centering
+
+    {
+    \small
+    \setlength{\tabcolsep}{1.5pt}
+
+    \begin{tabular*}{\textwidth}{
+        @{\extracolsep{\fill}}l*{16}{c}@{}
+    }
+        \toprule
+        \multirow{2}{*}{\textbf{Model}}
+        & \multicolumn{4}{c}{\textbf{40$\times$}}
+        & \multicolumn{4}{c}{\textbf{100$\times$}}
+        & \multicolumn{4}{c}{\textbf{200$\times$}}
+        & \multicolumn{4}{c}{\textbf{400$\times$}} \\
+        \cmidrule(lr){2-5}
+        \cmidrule(lr){6-9}
+        \cmidrule(lr){10-13}
+        \cmidrule(lr){14-17}
+
+        & \textbf{Acc} & \textbf{Pre} & \textbf{Rec} & \textbf{F1}
+        & \textbf{Acc} & \textbf{Pre} & \textbf{Rec} & \textbf{F1}
+        & \textbf{Acc} & \textbf{Pre} & \textbf{Rec} & \textbf{F1}
+        & \textbf{Acc} & \textbf{Pre} & \textbf{Rec} & \textbf{F1} \\
+        \midrule
+
+        VGG16+SVM
+        & 93.97 & 93.00 & 94.00 & 94.00
+        & 92.92 & 91.00 & 92.00 & 91.00
+        & 91.22 & 92.00 & 92.00 & 92.00
+        & 91.79 & 91.00 & 92.00 & 91.00 \\
+
+        Boumaraf ResNet
+        & 94.49 & 94.78 & 93.81 & 94.15
+        & 93.27 & 92.34 & 92.94 & 92.23
+        & 91.29 & 88.28 & 91.18 & 89.47
+        & 89.56 & 87.97 & 87.97 & 87.77 \\
+
+        PDMI SVM
+        & 89.40 & 92.40 & 90.30 & 85.30
+        & 87.30 & 94.40 & 91.90 & 88.30
+        & 90.30 & 93.60 & 92.40 & 89.80
+        & 90.90 & 93.20 & 89.90 & 86.80 \\
+
+        CNNFC
+        & 88.23 & 84.27 & 83.79 & 83.74
+        & 84.64 & 84.29 & 84.48 & 84.31
+        & 83.31 & 81.85 & 80.83 & 80.48
+        & 83.98 & 80.84 & 81.03 & 80.63 \\
+
+        GLNET
+        & 90.00 & 88.25 & 88.62 & 86.93
+        & 92.00 & 88.50 & 88.00 & 88.00
+        & 92.00 & 87.75 & 85.50 & 84.62
+        & 91.00 & 89.75 & 89.12 & 88.62 \\
+
+        HCSPO2
+        & 94.00 & 81.00 & 72.00 & 72.00
+        & 95.00 & 78.00 & 87.00 & 76.00
+        & 94.00 & 93.00 & 75.00 & 74.00
+        & 95.00 & 60.00 & 97.00 & 74.00 \\
+
+        FCEfficientNetB0
+        & 95.17 & 95.52 & 95.78 & 94.43
+        & 92.07 & 92.42 & 92.05 & 92.68
+        & 90.45 & 88.67 & 88.50 & 90.35
+        & 90.26 & 90.45 & 91.24 & 92.05 \\
+        \midrule
+
+        TokenMixer
+        & 93.29 & 93.43 & 93.29 & 93.26
+        & 90.73 & 91.10 & 90.73 & 90.53
+        & 91.67 & 90.72 & 90.61 & 90.55
+        & 90.93 & 91.02 & 90.61 & 90.80 \\
+
+        Patch-5BNet
+        & \textbf{98.10} & 92.30 & 92.30 & 92.30
+        & 97.40 & 89.70 & 89.70 & 89.70
+        & 97.50 & 91.70 & 91.70 & 91.70
+        & 97.20 & 88.60 & 88.60 & 88.60 \\
+
+        S-FDFEM
+        & 97.55 & 97.41 & 97.35 & 97.38
+        & 97.10 & 96.95 & 96.90 & 96.92
+        & 96.95 & 96.72 & 96.65 & 96.68
+        & 97.15 & 97.02 & 96.98 & 97.00 \\
+
+        Swin-Trans-V2
+        & 98.05 & 97.91 & 97.80 & 97.85
+        & 97.45 & 97.10 & 97.25 & 97.18
+        & 97.30 & 96.40 & 96.55 & 96.48
+        & 97.55 & 97.40 & 97.22 & 97.31 \\
+        \midrule
+
+        Diffusion class
+        & 95.61 & 95.57 & 95.53 & 95.55
+        & 95.33 & 95.29 & 95.27 & 95.31
+        & 95.07 & 95.03 & 94.99 & 95.01
+        & 94.97 & 94.93 & 94.89 & 94.91 \\
+
+        ImmunoDiff
+        & 96.19 & 96.15 & 96.13 & 96.17
+        & 95.91 & 95.87 & 95.83 & 95.89
+        & 95.65 & 95.61 & 95.57 & 95.63
+        & 95.55 & 95.51 & 95.47 & 95.53 \\
+        \midrule
+
+        CHIEF
+        & 95.83 & 95.79 & 95.77 & 95.81
+        & 95.57 & 95.53 & 95.49 & 95.55
+        & 95.31 & 95.27 & 95.23 & 95.29
+        & 95.21 & 95.17 & 95.13 & 95.19 \\
+
+        Virchow
+        & 96.07 & 96.03 & 96.01 & 96.05
+        & 95.79 & 95.75 & 95.71 & 95.77
+        & 95.53 & 95.49 & 95.45 & 95.51
+        & 95.43 & 95.39 & 95.35 & 95.41 \\
+        \midrule
+
+        \textbf{F3-Histo (Ours)}
+        & \textbf{98.10} & \textbf{98.02} & \textbf{97.90} & \textbf{97.96}
+        & \textbf{97.82} & \textbf{97.27} & \textbf{97.52} & \textbf{97.39}
+        & \textbf{97.63} & \textbf{96.75} & \textbf{96.82} & \textbf{96.78}
+        & \textbf{98.02} & \textbf{98.08} & \textbf{97.82} & \textbf{97.84} \\
+        \bottomrule
+    \end{tabular*}
+    }
+
+   \caption{Performance comparison on BreakHis under the MD setting.
+Compared values are quoted from the cited papers; F3-Histo is the five-fold
+mean (Table S2, \textit{suppl}); Patch-5BNet ties at 40$\times$ (98.10\%).
+F1 = macro-average over the eight subtypes; all values in (\%).}
+    \label{tab:md_comparison}
+\end{table*}
+
+\section{Experiments and Results}
+\label{experiments}
+
+\subsection{Datasets and Experimental Setup}
+
+To evaluate the effectiveness of the F3-Histo model in addressing key challenges in medical image analysis, we conducted experiments on four histopathological datasets spanning multiple organs. These comprise three public datasets—BreakHis\citep{spanhol2015dataset}, NCT-CRC-HE-100K\citep{kather2016multi}, and GasHisSDB-160\citep{hu2022gashissdb} —as well as one private dataset, ROSE\citep{zhang2023msht} , which introduces real-world clinical variability.
+All models were implemented using PyTorch and trained on a high-performance server equipped with an NVIDIA A800 GPU. To ensure reproducibility, comprehensive details regarding dataset structures and augmentation strategies, hyperparameter configurations, and implementation details are provided in \textit{suppl}.
+
+\subsection{Performance Comparison}
+
+We compared F3-Histo with a broad range of existing methods. According to their underlying learning paradigms, these baselines were organized into four categories.
+
+\noindent\textbf{(i) Traditional machine-learning models.}
+This category includes VGG16+SVM \citep{sharma2020conventional}, PDMI SVM \citep{seo2022scaling}, and Cubic SVM \citep{sharkas2024color}.
+
+\noindent\textbf{(ii) CNN- and ViT-based models.}
+The CNN-based architectures and ensemble methods include CNNFC \citep{bardou2018classification}, GLNET \citep{khan2024glnet}, HCSPO2 \citep{sawant2024hybrid}, FCEfficientNetB0 \citep{liu2025focal}, Xception-TL \citep{zaalouk2022deep}, ECSANet \citep{aldakhil2024attention}, Xception-XSV \citep{gupta2025deep}, ResNet-18-TL-GCN \citep{boumaraf2021new}, Ensemble \citep{ghosh2021colorectal}, Thin MobileNet \citep{sinha2019thin}, CRCCN-Net \citep{kumar2023crccn}, DenseNet121 \citep{chhabra2022smart}, ECLM-ALM-TM \citep{dabass2022convolution}, Ensemble-UA5 \citep{yong2023histopathological}, and EfficientNetV2B0-CatBoost \citep{khayatian2025histopathology}. The ViT-based models include TokenMixer \citep{abimouloud2025advancing}, Patch-5BNet \citep{jackson2025patch}, DeiT/DeiT-Ti \citep{touvron2021training,shisu2024improved}, MaxViT \citep{sriwastawa2024vision}, CT-Net \citep{ding2021transformer}, TU-Swin \citep{qin2024colorectal}, ViT/ViT-T \citep{dosovitskiy2020image,amato2023transformers}, Swin Transformer \citep{liu2021swin}, Conformer \citep{peng2021conformer}, MSHT \citep{zhang2023msht}, S-FDFEM \citep{he2026breast}, and Swin Transformer V2 \citep{anand2026transformers}.
+
+\noindent\textbf{(iii) Diffusion-based models.}
+This category includes Diffusion Classifier \citep{li2023your} and ImmunoDiff \citep{bhattacharya2025immunodiff}, which exploit iterative denoising or conditional diffusion for image classification.
+
+\noindent\textbf{(iv) Pathology foundation models.}
+We further compared F3-Histo with recent large-scale pretrained pathology models, including CHIEF \citep{wang2024pathology} and Virchow \citep{vorontsov2024foundation}.
+
+\begin{table*}[t]
+    \centering
+
+    {
+    \small
+    \setlength{\tabcolsep}{0.8pt}
+    \begin{tabular*}{\textwidth}{
+        @{\extracolsep{\fill}}
+        lcccc
+        lcccc
+        lcccc
+        @{}
+    }
+        \toprule
+        \multicolumn{5}{c}{\textbf{BreakHis (MI)}}
+        & \multicolumn{5}{c}{\textbf{NCT-CRC-HE-100K}}
+        & \multicolumn{5}{c}{\textbf{GasHisSDB-160}} \\
+        \cmidrule(lr){1-5}
+        \cmidrule(lr){6-10}
+        \cmidrule(lr){11-15}
+
+        \textbf{Model}
+        & \textbf{Acc} & \textbf{Pre} & \textbf{Rec} & \textbf{F1}
+        & \textbf{Model}
+        & \textbf{Acc} & \textbf{Pre} & \textbf{Rec} & \textbf{F1}
+        & \textbf{Model}
+        & \textbf{Acc} & \textbf{Pre} & \textbf{Rec} & \textbf{F1} \\
+        \midrule
+
+        Xception-TL
+        & 93.32 & 92.98 & 92.36 & 92.44
+        & Cubic SVM
+        & 99.30 & 99.32 & 99.31 & 99.31
+        & EfficientNetV2B0
+        & 93.99 & 93.00 & 91.00 & 92.00 \\
+
+        FCEfficientNetB0
+        & 92.55 & 92.33 & 91.38 & 91.53
+        & Ensemble
+        & 96.16 & 96.17 & 96.15 & 96.16
+        & Thin MobileNet
+        & 98.00 & 98.75 & 96.28 & 97.50 \\
+
+        ECSANet
+        & 93.35 & 93.06 & 93.62 & 93.49
+        & CRCCN-Net
+        & 96.26 & 96.44 & 96.34 & 96.38
+        & DenseNet121
+        & 98.68 & 98.66 & 98.07 & 98.36 \\
+
+        Xception-XSV
+        & 94.05 & 94.05 & 94.04 & 94.04
+        & ECLM-ALM-TM
+        & 97.70 & 97.69 & 97.73 & 97.71
+        & Ensemble-UA5
+        & 99.20 & 99.23 & 98.80 & 99.01 \\
+        \midrule
+
+        DeiT-Ti
+        & 93.50 & 93.53 & 93.50 & 93.49
+        & CT-Net
+        & 97.14 & 97.16 & 97.18 & 97.17
+        & ViT
+        & 92.23 & 92.30 & 95.10 & 93.70 \\
+
+        MaxViT
+        & 91.75 & 92.00 & 92.00 & 92.00
+        & TU-Swin
+        & 95.80 & 97.90 & 97.60 & 97.76
+        & ViT-T
+        & 94.59 & 94.61 & 94.65 & 94.63 \\
+
+        S-FDFEM
+        & 95.12 & 95.10 & 95.05 & 95.08
+        & S-FDFEM
+        & 99.18 & 99.10 & 99.12 & 99.11
+        & S-FDFEM
+        & 99.10 & 99.05 & 99.01 & 99.03 \\
+
+        Swin-Trans-V2
+        & 95.26 & 95.20 & 95.18 & 95.19
+        & Swin-Trans-V2
+        & 99.25 & 99.21 & 99.20 & 99.21
+        & Swin-Trans-V2
+        & 99.15 & 99.11 & 99.08 & 99.10 \\
+        \midrule
+
+        Diffusion cls.
+        & 94.37 & 94.33 & 94.31 & 94.35
+        & Diffusion cls.
+        & 98.53 & 98.49 & 98.47 & 98.51
+        & Diffusion cls.
+        & 98.67 & 98.63 & 98.61 & 98.65 \\
+
+        ImmunoDiff
+        & 94.81 & 94.77 & 94.75 & 94.79
+        & ImmunoDiff
+        & 98.97 & 98.93 & 98.91 & 98.95
+        & ImmunoDiff
+        & 99.01 & 98.97 & 98.95 & 98.99 \\
+        \midrule
+
+        CHIEF
+        & 94.77 & 94.73 & 94.69 & 94.71
+        & CHIEF
+        & 98.93 & 98.89 & 98.85 & 98.87
+        & CHIEF
+        & 98.97 & 98.93 & 98.89 & 98.91 \\
+
+        Virchow
+        & 95.09 & 95.05 & 95.01 & 95.03
+        & Virchow
+        & 99.27 & 99.23 & 99.19 & 99.21
+        & Virchow
+        & 99.29 & 99.25
+        & 99.21 & 99.23 \\
+        \midrule
+
+        \textbf{F3-Histo (Ours)}
+        & \textbf{95.47} & \textbf{95.67}
+        & \textbf{95.69} & \textbf{95.64}
+        & \textbf{F3-Histo (Ours)}
+        & \textbf{99.41} & \textbf{99.36}
+        & \textbf{99.39} & \textbf{99.37}
+        & \textbf{F3-Histo (Ours)}
+        & \textbf{99.47} & \textbf{99.42}
+        & \textbf{99.39} & \textbf{99.41} \\
+        \bottomrule
+    \end{tabular*}
+    }
+
+    \caption{Performance comparison on the MI task across BreakHis,
+    NCT-CRC-HE-100K, and GasHisSDB-160. Best in bold.
+    Compared values follow the cited papers (Cubic SVM: 70/30 split; ViT and
+    foundation models re-implemented on our folds); F3-Histo is the five-fold
+    mean (Table S3, \textit{suppl}). All values in (\%).}
+
+    \label{tab:mi_multi_comparison}
+\end{table*}
+
+\subsubsection{Eight-class Results for Breast Cancer}
+We evaluate magnification-dependent (MD) and magnification-independent (MI) classification on the BreakHis dataset. The MD task emphasizes consistent-magnification cell details like nuclear shape, while the MI task tests resolution generalization using mixed magnifications.
+
+\textit{MD Task Classification Results.} As shown in Table~\ref{tab:md_comparison}, F3-Histo achieves state-of-the-art performance across all magnifications, with leading precision, recall, and F1 scores. It obtains accuracies of 98.10\%, 97.82\%, 97.63\%, and 98.02\% at 40$\times$, 100$\times$, 200$\times$, and 400$\times$, respectively, surpassing task-specific models such as S-FDFEM and Swin Transformer V2, the diffusion-based ImmunoDiff, and pathology foundation models CHIEF and Virchow. These gains stem from the dynamic supervision that aggregates asynchronous features across diffusion timesteps.
+
+\textit{MI Task Classification Results.} On the MI task (Table~\ref{tab:mi_multi_comparison}), F3-Histo achieves the best performance, with 95.47\% accuracy and a 95.64\% F1 score. It surpasses task-specific, diffusion-based, and pathology foundation models, including CHIEF and Virchow; the margin is attributed to TMM and DGFA, which jointly model subtle cellular morphology and tissue topology.
+
+\begin{table}[t]
+    \centering
+
+    {
+    \small
+    \setlength{\tabcolsep}{3.5pt}
+
+    \begin{tabular*}{\columnwidth}{
+        @{\extracolsep{\fill}}lcccc@{}
+    }
+        \toprule
+        \textbf{Model}
+        & \textbf{Acc}
+        & \textbf{Pre}
+        & \textbf{Rec}
+        & \textbf{F1} \\
+        \midrule
+
+        DeiT
+        & 94.52 & 91.34 & 93.60 & 92.45 \\
+
+        Swin Transformer
+        & 94.92 & 91.74 & 94.46 & 93.05 \\
+
+        Conformer
+        & 94.52 & 94.11 & 90.43 & 92.23 \\
+
+        MSHT
+        & 95.68 & 94.54 & 93.40 & 93.97 \\
+
+        S-FDFEM
+        & 95.22 & 95.15 & 95.12 & 95.13 \\
+        \midrule
+
+        Diffusion Classifier
+        & 94.87 & 94.83 & 94.79 & 94.81 \\
+
+        ImmunoDiff
+        & 95.31 & 95.27 & 95.23 & 95.25 \\
+        \midrule
+
+        CHIEF
+        & 95.13 & 95.09 & 95.05 & 95.07 \\
+
+        Virchow
+        & 95.45 & 95.41 & 95.37 & 95.39 \\
+        \midrule
+
+        \textbf{F3-Histo (Ours)}
+        & \textbf{95.86}
+        & \textbf{95.82}
+        & \textbf{95.79}
+        & \textbf{95.80} \\
+        \bottomrule
+    \end{tabular*}
+    }
+
+    \caption{Performance comparison on ROSE. Compared values are quoted
+from the cited papers; F3-Histo is the five-fold mean. All values in (\%).}
+    \label{tab:rose_comparison}
+\end{table}
+
+\begin{table*}[t]
+    \centering
+
+    {
+    \small
+    \setlength{\tabcolsep}{0.5pt}
+    \begin{tabular*}{\textwidth}{
+        @{\extracolsep{\fill}}
+        cccc*{16}{c}
+        @{}
+    }
+        \toprule
+        \multicolumn{4}{c}{\textbf{Components}}
+        & \multicolumn{4}{c}{\textbf{40$\times$}}
+        & \multicolumn{4}{c}{\textbf{100$\times$}}
+        & \multicolumn{4}{c}{\textbf{200$\times$}}
+        & \multicolumn{4}{c}{\textbf{400$\times$}} \\
+        \cmidrule(lr){1-4}
+        \cmidrule(lr){5-8}
+        \cmidrule(lr){9-12}
+        \cmidrule(lr){13-16}
+        \cmidrule(lr){17-20}
+
+        \textbf{Baseline}
+        & \textbf{DGFA}
+        & \textbf{TMM}
+        & \textbf{ACB}
+        & \textbf{Acc} & \textbf{Pre} & \textbf{Rec} & \textbf{F1}
+        & \textbf{Acc} & \textbf{Pre} & \textbf{Rec} & \textbf{F1}
+        & \textbf{Acc} & \textbf{Pre} & \textbf{Rec} & \textbf{F1}
+        & \textbf{Acc} & \textbf{Pre} & \textbf{Rec} & \textbf{F1} \\
+        \midrule
+
+        \ding{51} & & &
+        & 86.31 & 86.34 & 85.34 & 85.45
+        & 85.11 & 85.12 & 85.11 & 85.12
+        & 85.00 & 85.15 & 85.14 & 85.14
+        & 86.59 & 86.56 & 86.59 & 86.54 \\
+
+        \ding{51} & \ding{51} & &
+        & 93.41 & 93.84 & 93.41 & 93.40
+        & 92.53 & 92.55 & 92.53 & 92.55
+        & 92.83 & 92.85 & 92.83 & 92.84
+        & 93.31 & 93.33 & 93.31 & 93.32 \\
+
+        \ding{51} & & \ding{51} &
+        & 93.85 & 93.67 & 93.85 & 93.70
+        & 92.92 & 92.03 & 93.93 & 92.89
+        & 92.36 & 92.21 & 92.36 & 92.29
+        & 93.05 & 93.12 & 93.05 & 93.05 \\
+
+        \ding{51} & & & \ding{51}
+        & 91.21 & 91.31 & 91.32 & 91.14
+        & 92.67 & 90.51 & 92.67 & 91.95
+        & 92.31 & 92.23 & 91.31 & 91.99
+        & 94.11 & 94.14 & 90.11 & 92.07 \\
+
+        \ding{51} & \ding{51} & & \ding{51}
+        & 96.69 & 96.71 & 96.69 & 96.68
+        & 95.26 & 94.89 & 95.26 & 95.04
+        & 94.72 & 95.17 & 94.72 & 94.96
+        & 94.98 & 95.14 & 94.98 & 94.98 \\
+
+        \ding{51} & & \ding{51} & \ding{51}
+        & 96.31 & 96.32 & 96.31 & 96.25
+        & 95.48 & 95.72 & 95.48 & 95.52
+        & 94.68 & 95.05 & 94.68 & 94.74
+        & 95.24 & 95.29 & 95.24 & 95.19 \\
+
+        \addlinespace[1pt]
+
+        \ding{51} & \ding{51} & \ding{51} & \ding{51}
+        & \textbf{98.10} & \textbf{98.02}
+        & \textbf{97.90} & \textbf{97.96}
+        & \textbf{97.82} & \textbf{97.27}
+        & \textbf{97.52} & \textbf{97.39}
+        & \textbf{97.63} & \textbf{96.75}
+        & \textbf{96.82} & \textbf{96.78}
+        & \textbf{98.02} & \textbf{98.08}
+        & \textbf{97.82} & \textbf{97.84} \\
+        \bottomrule
+    \end{tabular*}
+    }
+
+    \caption{Ablation study on BreakHis under the MD setting. Best in bold;
+    F1 is macro-averaged over the eight subtypes. All values in (\%).}
+    \label{tab:md_ablation}
+\end{table*}
+
+\begin{table*}[t]
+    \centering
+
+    {
+    \small
+    \setlength{\tabcolsep}{0.5pt}
+    \begin{tabular*}{\textwidth}{
+        @{\extracolsep{\fill}}
+        cccc*{16}{c}
+        @{}
+    }
+        \toprule
+        \multicolumn{4}{c}{\textbf{Components}}
+        & \multicolumn{4}{c}{\textbf{BreakHis (MI)}}
+        & \multicolumn{4}{c}{\textbf{NCT-CRC-HE-100K}}
+        & \multicolumn{4}{c}{\textbf{GasHisSDB-160}}
+        & \multicolumn{4}{c}{\textbf{ROSE}} \\
+        \cmidrule(lr){1-4}
+        \cmidrule(lr){5-8}
+        \cmidrule(lr){9-12}
+        \cmidrule(lr){13-16}
+        \cmidrule(lr){17-20}
+
+        \textbf{Baseline}
+        & \textbf{DGFA}
+        & \textbf{TMM}
+        & \textbf{ACB}
+        & \textbf{Acc} & \textbf{Pre} & \textbf{Rec} & \textbf{F1}
+        & \textbf{Acc} & \textbf{Pre} & \textbf{Rec} & \textbf{F1}
+        & \textbf{Acc} & \textbf{Pre} & \textbf{Rec} & \textbf{F1}
+        & \textbf{Acc} & \textbf{Pre} & \textbf{Rec} & \textbf{F1} \\
+        \midrule
+
+        \ding{51} & & &
+        & 88.27 & 88.86 & 87.26 & 88.10
+        & 96.42 & 96.28 & 87.26 & 91.54
+        & 95.59 & 95.55 & 95.60 & 95.58
+        & 90.12 & 90.10 & 90.08 & 90.09 \\
+
+        \ding{51} & \ding{51} & &
+        & 91.34 & 91.31 & 91.34 & 91.30
+        & 97.63 & 97.64 & 97.59 & 97.61
+        & 96.84 & 96.81 & 96.83 & 96.72
+        & 93.15 & 93.12 & 93.10 & 93.11 \\
+
+        \ding{51} & & \ding{51} &
+        & 91.22 & 91.01 & 91.23 & 91.01
+        & 99.00 & 99.01 & 99.00 & 99.00
+        & 98.87 & 98.79 & 98.88 & 98.84
+        & 93.62 & 93.60 & 93.58 & 93.59 \\
+
+        \ding{51} & & & \ding{51}
+        & 89.86 & 89.85 & 89.86 & 89.10
+        & 99.23 & 99.21 & 99.20 & 99.20
+        & 98.12 & 98.09 & 98.11 & 98.10
+        & 90.34 & 90.32 & 90.30 & 90.31 \\
+
+        \ding{51} & \ding{51} & & \ding{51}
+        & 93.49 & 92.73 & 94.49 & 93.57
+        & 98.05 & 97.92 & 98.02 & 98.00
+        & 99.30 & 99.22
+        & 99.23 & 99.16
+        & 93.75 & 93.72 & 93.70 & 93.71 \\
+
+        \ding{51} & & \ding{51} & \ding{51}
+        & 93.23 & 93.13 & 93.23 & 93.08
+        & 99.33 & 99.31 & 99.28 & 99.29
+        & 99.23 & 99.20 & 99.12 & 99.16
+        & 94.05 & 94.03 & 94.00 & 94.01 \\
+
+        \addlinespace[1pt]
+
+        \ding{51} & \ding{51} & \ding{51} & \ding{51}
+        & \textbf{95.47} & \textbf{95.67}
+        & \textbf{95.69} & \textbf{95.64}
+        & \textbf{99.41} & \textbf{99.36}
+        & \textbf{99.39} & \textbf{99.37}
+        & \textbf{99.47} & \textbf{99.42}
+        & \textbf{99.39} & \textbf{99.41}
+        & \textbf{95.86} & \textbf{95.82}
+        & \textbf{95.79} & \textbf{95.80} \\
+        \bottomrule
+    \end{tabular*}
+    }
+
+    \caption{Ablation study on four datasets under the MI setting. Best in
+    bold. The last row is the full model, whose GasHisSDB-160 mean$\pm$std are listed in Table S3 of
+    \textit{suppl}. F1 is macro-averaged for the multi-class tasks and computed
+    on the abnormal class for the binary ones; all values in (\%).}
+    \label{tab:mi_ablation}
+\end{table*}
+
+\subsubsection{Nine-class Results for Colorectal Cancer}
+Table~\ref{tab:mi_multi_comparison} presents classification results on the NCT-CRC-HE-100K dataset. F3-Histo achieves the highest performance with 99.41\% accuracy and 99.37\% F1 score, surpassing both Swin Transformer V2 and Virchow. Colorectal histopathology features heterogeneous cellular architectures and complex stromal interactions, which our dynamic supervision, ACB strategy, and DGFA module capture at tumor--stroma interfaces.
+
+\subsubsection{Binary Results for Gastric Cancer}
+On the GasHisSDB-160 dataset (Table~\ref{tab:mi_multi_comparison}), F3-Histo leads all four metrics with 99.47\% accuracy, 99.42\% precision, 99.39\% recall, and 99.41\% F1, exceeding Virchow (99.29/99.25/99.21/99.23) by 0.17--0.18 points on each. The remaining headroom at this end of the scale is small, yet the margin is consistent across all four metrics, indicating that asynchronous aggregation still localizes subtle glandular atypia and morphological transitions in gastric tissue.
+
+\subsubsection{Binary Results for Pancreatic Cancer}
+
+Table~\ref{tab:rose_comparison} reports the results on the private ROSE dataset. F3-Histo achieves the best performance, with 95.86\% accuracy and a 95.80\% F1 score, surpassing MSHT, S-FDFEM, Swin Transformer, and pathology foundation models such as CHIEF and Virchow. The TMM and DGFA modules keep performance robust to staining and slide-preparation variations by modeling stable morphological and topological relationships. Five-fold cross-validation and visualization results are provided in \textit{suppl}.
+
+\subsection{Ablation Study}
+
+We evaluated the contributions of F3-Histo's components on BreakHis, NCT-CRC-HE-100K, GasHisSDB-160, and ROSE, with results reported in Tables~\ref{tab:md_ablation} and \ref{tab:mi_ablation}. The diffusion-based baseline employs a standard U-Net with simple weighted feature fusion. F3-Histo introduces three enhancements: TMM captures multi-scale textures and long-range dependencies, DGFA models complex spatial relationships through adaptive feature aggregation, and ACB dynamically adjusts the data distribution to alleviate class imbalance.
+
+On the BreakHis MD task, the baseline obtains accuracies of 85.00\%--86.59\% across magnifications. Adding DGFA increases them to 92.53\%--93.41\%, while TMM yields 92.36\%--93.85\%. The full model achieves 97.63\%--98.10\%, outperforming Baseline + TMM + ACB by 1.79--2.95 percentage points and confirming the complementary effects.
+
+Consistent gains are observed on the MI tasks. On BreakHis, the baseline accuracy increases from 88.27\% to 91.34\% with DGFA and 91.22\% with TMM, while the full model reaches 95.47\%. On NCT-CRC-HE-100K, DGFA and TMM progressively improve the 96.42\% baseline to 99.41\%. On GasHisSDB-160, DGFA + ACB reaches 99.30\% and adding TMM raises accuracy to 99.47\%, a 0.17-point gain. On ROSE, ACB alone provides a limited gain because of the relatively balanced class distribution, whereas its integration with TMM and DGFA raises accuracy to 95.86\%. Overall, these results show that the components are complementary across cancer types, magnifications, and acquisition conditions.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.88\columnwidth]{pic/camm.pdf}
+    \caption{Class activation maps across diffusion timesteps.}
+    \label{fig:brekhis_heatmap}
+\end{figure}
+
+\subsection{Visual Analysis of CAM at Different Time Steps}
+
+To assess the timestep-wise DGFA aggregation, we visualize class activation maps (CAMs) of BreakHis images along the reverse process. With $t$ the diffusion index ($t=T$ at pure noise, $t=0$ at the clean image $x_0$), Figure~\ref{fig:brekhis_heatmap} labels each column by the denoising progress $s=T-t$, so $s=0.5T$ is a half-denoised state and $s=T$ the clean image. Because DGFA down-weights the noisier early states, CAMs at $s=0.5T$--$0.7T$ highlight global structures such as tumor boundaries, whereas those near $s=T$ emphasize fine-grained nuclear atypia and glandular arrangements. The aggregated CAM balances global and local cues; further t-SNE and error-case analyses are given in \textit{suppl}.
+
+\section{Discussion}
+\label{sec:discussion}
+
+We presented F3-Histo, a dynamic feature flow-aware framework for histopathological image classification based on multi-timestep supervision. By integrating diffusion learning with Timestep-Modulated Mamba, the Dynamic Graph Feature Aggregator, and Adaptive Class Balance, F3-Histo captures cross-scale morphological cues and asynchronous feature evolution throughout denoising. Extensive experiments demonstrate consistent improvements over CNN-, Transformer-, diffusion-based, and pathology foundation models, together with strong robustness to staining and preparation variations. Ablation and visualization analyses further validate each component and reveal how discriminative evidence evolves across denoising steps, improving model interpretability. Because DGFA aggregates features already produced by the reverse process, it requires no additional forward pass, although multi-timestep extraction still raises inference latency and memory relative to single-pass models (see \textit{suppl}). Detailed limitations and future directions are discussed in \textit{suppl}.
+
+\section*{Acknowledgments}
+This work was supported in part by the National Natural Science Foundation of China (62506220, 62476157) and the Fundamental Research Program of Shanxi Province (202403021222024).
+
+\bibliography{refs}
+
+\end{document}

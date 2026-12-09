@@ -50,6 +50,15 @@ The document also contains the acknowledgments (funding information) and referen
   F1 is macro-averaged for multi-class tasks and computed on the abnormal class for binary tasks.
   Compared methods are quoted from the cited papers unless stated as re-implemented on our folds.
 - Every appendix reference in the paper is written as *suppl*.
+- ACB: both $\alpha_k$ terms of the sampling-rate equation are gated by $k < T_{\text{switch}}$, and
+  $\alpha$ now decays fractionally at adjustment rounds instead of being zeroed between them.
+- DGFA: the L1 penalty is imposed on the pre-softmax scores $z$, not on the softmax weights $w$
+  (for which $\|w\|_1 = 1$); noisy timesteps are down-weighted rather than zeroed.
+- CAM analysis is indexed by the denoising progress $s = T - t$, matching the column labels of Fig. 2.
+- Inference cost is stated as an overhead: no extra forward pass, but higher latency and memory for
+  multi-timestep extraction, consistent with the limitations in *suppl*.
+- ROSE is described as fast-stained ROSE cytopathology, following the dataset description in the
+  cited MSHT paper.
 
 ## Citing this work
 

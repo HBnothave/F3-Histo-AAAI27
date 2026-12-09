@@ -39,6 +39,18 @@ The paper refers to the supplementary material as *suppl*; all of its content is
 
 The document also contains the acknowledgments (funding information) and references.
 
+## Revision notes (camera-ready)
+
+- Every number in the paper and in *suppl* is recomputed from the fold-wise records; the
+  standard deviation is the sample standard deviation over the five folds (n − 1).
+- GasHisSDB-160: the full model reports 99.30 / 99.22 / 99.23 / 99.16 (Acc / Pre / Rec / F1);
+  the DGFA + ACB ablation (99.47) is the strongest variant on this near-saturated binary task.
+- MD ablation gains over Baseline + TMM + ACB are 1.79–2.95 percentage points across magnifications.
+- Protocol: five-fold cross-validation with case-level splits (no patient or slide crosses folds);
+  F1 is macro-averaged for multi-class tasks and computed on the abnormal class for binary tasks.
+  Compared methods are quoted from the cited papers unless stated as re-implemented on our folds.
+- Every appendix reference in the paper is written as *suppl*.
+
 ## Citing this work
 
 ```bibtex

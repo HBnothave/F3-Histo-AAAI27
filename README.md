@@ -1,6 +1,6 @@
-# F3-Histo — Supplementary Material
+# F3-Histo — Paper and Supplementary Material
 
-Supplementary material for the AAAI-27 paper:
+Paper and supplementary material for the AAAI-27 paper:
 
 > **Feature Flow-aware Temporal Evolution Dynamics Supervision for Enhanced Pathological Image Classification**
 
@@ -14,9 +14,12 @@ School of Computer and Information Technology, Shanxi University, Taiyuan, Shanx
 
 ## What is in this repository
 
-This repository hosts a single file, [`supplementary.pdf`](supplementary.pdf) — the compiled
-supplementary material (appendices A–E) of the paper above. No source code, model weights,
-or datasets are distributed here.
+This repository hosts two files:
+
+- [`CameraReady2027.pdf`](CameraReady2027.pdf) — the camera-ready paper (9 pages).
+- [`supplementary.pdf`](supplementary.pdf) — the compiled supplementary material (appendices A–E, 6 pages).
+
+No source code, model weights, or datasets are distributed here.
 
 ## Where the appendices are
 

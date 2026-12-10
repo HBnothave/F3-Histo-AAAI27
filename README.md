@@ -6,6 +6,8 @@
 <a href="https://github.com/HBnothave/F3-Histo-AAAI27"><img src="https://img.shields.io/badge/Code-PyTorch-green?logo=pytorch&logoColor=white" alt="Code"></a>
 </div>
 
+[中文](README-ZH.md) | **English**
+
 <p align="center"><strong>F3-Histo</strong> supervises the reverse diffusion process at several
 timesteps, so that <strong>early noising states and late noising states carry
 complementary tissue evidence</strong>. It refines every timestep feature with a

@@ -83,13 +83,6 @@ python scripts/prepare_data.py \
 （NCT-CRC-HE-100K、GasHisSDB-160）的图像始终落在同一折，训练集与测试集之间不会共享
 病例。若文件命名不同，请改写 `src/f3histo/data.py` 中的 `case_from_name`。
 
-| 基准 | 类别数 | 图像数 | 任务 |
-| --- | --- | --- | --- |
-| BreakHis | 8（四个倍率） | 5,534 | 多类（MD / MI） |
-| NCT-CRC-HE-100K | 9 | 100,000 | 多类 |
-| GasHisSDB-160 | 2 | 33,284 | 二类 |
-| ROSE | 2 | 4,240 | 二类（私有） |
-
 ## 3. 训练模型
 
 ```bash
@@ -120,26 +113,7 @@ python scripts/evaluate.py \
 ```
 
 准确率、精确率、召回率与 F1：多类基准取宏平均，二类基准以异常类为正类计算，与正文
-表格口径一致。五折均值结果如下：
-
-| 基准 | Acc | Pre | Rec | F1 |
-| --- | --- | --- | --- | --- |
-| BreakHis (MI) | 95.47 | 95.67 | 95.69 | 95.64 |
-| NCT-CRC-HE-100K | 99.41 | 99.36 | 99.39 | 99.37 |
-| GasHisSDB-160 | 99.47 | 99.42 | 99.39 | 99.41 |
-| ROSE | 95.86 | 95.82 | 95.79 | 95.80 |
-
-BreakHis 倍率任务，五折均值 ± 标准差：
-
-| 倍率 | Acc | Pre | Rec | F1 |
-| --- | --- | --- | --- | --- |
-| 40× | 98.10 ± 0.12 | 98.02 ± 0.12 | 97.90 ± 0.12 | 97.96 ± 0.12 |
-| 100× | 97.82 ± 0.10 | 97.27 ± 0.11 | 97.52 ± 0.10 | 97.39 ± 0.10 |
-| 200× | 97.63 ± 0.09 | 96.75 ± 0.11 | 96.82 ± 0.10 | 96.78 ± 0.10 |
-| 400× | 98.02 ± 0.12 | 98.08 ± 0.13 | 97.82 ± 0.12 | 97.84 ± 0.13 |
-
-逐折数值、消融设置、敏感性分析与定性结果见
-[docs/supplementary.pdf](docs/supplementary.pdf) 的表 S2–S3 与图 S1–S3。
+表格口径一致。
 
 ## 5. 运行测试
 
@@ -158,6 +132,7 @@ pytest -q tests
 @inproceedings{f3histo2027,
   title     = {Feature Flow-Aware Temporal Evolution Dynamics Supervision for
                Enhanced Pathological Image Classification},
+  author    = {Zhang, Peng and Zhao, Heyang and Bai, Jinwen and Wang, Wenjian},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
   year      = {2027}
 }
@@ -173,7 +148,9 @@ pytest -q tests
 与 [NCT-CRC-HE-100K](https://zenodo.org/record/1214456) 发布的显微图像基准。在此向原作者
 表示感谢。
 
-代码以 [MIT 许可证](LICENSE) 发布。各数据集仍遵循其原始许可；ROSE 为私有数据集，本仓库
-不再分发。
+代码以 [MIT 许可证](LICENSE) 发布。各数据集仍遵循其原始许可。ROSE 为私有数据集，本仓库
+不再分发；若需用于对比实验或复现，欢迎在
+[Issues](https://github.com/HBnothave/F3-Histo-AAAI27/issues) 留言或直接联系我们，我们会
+尽快回复。
 
 <p align="right"><a href="#readme-top"><img src="https://img.shields.io/badge/%E8%BF%94%E5%9B%9E%E9%A1%B6%E9%83%A8-red?style=flat" alt="Back to top"></a></p>

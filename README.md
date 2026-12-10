@@ -88,13 +88,6 @@ images from the same patient (BreakHis, ROSE) or from the same whole-slide image
 between the training and test partitions. Override `case_from_name` in
 `src/f3histo/data.py` if your file naming differs.
 
-| Benchmark | Classes | Images | Task |
-| --- | --- | --- | --- |
-| BreakHis | 8 (4 magnifications) | 5,534 | multi-class (MD / MI) |
-| NCT-CRC-HE-100K | 9 | 100,000 | multi-class |
-| GasHisSDB-160 | 2 | 33,284 | binary |
-| ROSE | 2 | 4,240 | binary (private) |
-
 ## 3. Train the model
 
 ```bash
@@ -129,27 +122,7 @@ python scripts/evaluate.py \
 
 Accuracy, precision, recall, and F1 are macro-averaged for the multi-class
 benchmarks, and computed on the abnormal class for the binary ones, matching the
-tables in the paper. Reported five-fold means:
-
-| Benchmark | Acc | Pre | Rec | F1 |
-| --- | --- | --- | --- | --- |
-| BreakHis (MI) | 95.47 | 95.67 | 95.69 | 95.64 |
-| NCT-CRC-HE-100K | 99.41 | 99.36 | 99.39 | 99.37 |
-| GasHisSDB-160 | 99.47 | 99.42 | 99.39 | 99.41 |
-| ROSE | 95.86 | 95.82 | 95.79 | 95.80 |
-
-Magnitude-dependent BreakHis task, mean ± std over five folds:
-
-| Magnification | Acc | Pre | Rec | F1 |
-| --- | --- | --- | --- | --- |
-| 40× | 98.10 ± 0.12 | 98.02 ± 0.12 | 97.90 ± 0.12 | 97.96 ± 0.12 |
-| 100× | 97.82 ± 0.10 | 97.27 ± 0.11 | 97.52 ± 0.10 | 97.39 ± 0.10 |
-| 200× | 97.63 ± 0.09 | 96.75 ± 0.11 | 96.82 ± 0.10 | 96.78 ± 0.10 |
-| 400× | 98.02 ± 0.12 | 98.08 ± 0.13 | 97.82 ± 0.12 | 97.84 ± 0.13 |
-
-Per-fold values, ablation settings, sensitivity studies, and qualitative results are
-tabulated in [docs/supplementary.pdf](docs/supplementary.pdf), Tables S2–S3 and
-Figures S1–S3.
+tables in the paper.
 
 ## 5. Run the tests
 
@@ -170,6 +143,7 @@ project a star and citing it with the following BibTeX entry:
 @inproceedings{f3histo2027,
   title     = {Feature Flow-Aware Temporal Evolution Dynamics Supervision for
                Enhanced Pathological Image Classification},
+  author    = {Zhang, Peng and Zhao, Heyang and Bai, Jinwen and Wang, Wenjian},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
   year      = {2027}
 }
@@ -187,6 +161,9 @@ and [NCT-CRC-HE-100K](https://zenodo.org/record/1214456). We sincerely thank the
 authors for their work.
 
 The code is released under the [MIT License](LICENSE). The datasets keep their
-original licenses; ROSE is private and is not redistributed here.
+original licenses. The ROSE dataset is private and is not redistributed here; if you
+need access to it for comparison or reproduction, please leave a message in
+[Issues](https://github.com/HBnothave/F3-Histo-AAAI27/issues) or contact us and we
+will respond as soon as possible.
 
 <p align="right"><a href="#readme-top"><img src="https://img.shields.io/badge/back%20to%20top-red?style=flat" alt="Back to top"></a></p>

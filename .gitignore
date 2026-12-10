@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.pt
+*.pth
+*.egg-info/
+build/
+dist/
+outputs/
+data/*_manifest.csv
+data/*_splits.json
+.venv/
+.pytest_cache/

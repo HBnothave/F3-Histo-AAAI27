@@ -4,14 +4,15 @@
 <h3><strong>AAAI 2027</strong></h3>
 <a href="docs/supplementary.pdf"><img src="https://img.shields.io/badge/Supplementary-PDF-red?logo=adobeacrobatreader&logoColor=white" alt="Supplementary PDF"></a>
 <a href="https://github.com/HBnothave/F3-Histo-AAAI27"><img src="https://img.shields.io/badge/Code-PyTorch-green?logo=pytorch&logoColor=white" alt="Code"></a>
-<br>
-**F3-Histo** supervises the reverse diffusion process at several timesteps, so that
-**early noising states and late noising states carry complementary tissue evidence**.
-It refines every timestep feature with a timestep-modulated state space block (**TMM**),
-aggregates the resulting feature flow over a timestep graph (**DGFA**), and rebalances
-training with an adaptive class balance schedule (**ACB**), reaching **99.47%** accuracy
-on GasHisSDB-160 and **95.86%** on ROSE.
 </div>
+
+<p align="center"><strong>F3-Histo</strong> supervises the reverse diffusion process at several
+timesteps, so that <strong>early noising states and late noising states carry
+complementary tissue evidence</strong>. It refines every timestep feature with a
+timestep-modulated state space block (<strong>TMM</strong>), aggregates the resulting
+feature flow over a timestep graph (<strong>DGFA</strong>), and rebalances training with
+an adaptive class balance schedule (<strong>ACB</strong>), reaching <strong>99.47%</strong>
+accuracy on GasHisSDB-160 and <strong>95.86%</strong> on ROSE.</p>
 
 This release provides the reference implementation of F3-Histo together with the
 compiled supplementary material. It covers the diffusion backbone, the TMM and DGFA
